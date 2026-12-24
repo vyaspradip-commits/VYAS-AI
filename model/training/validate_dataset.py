@@ -1,4 +1,3 @@
-
 import hashlib
 import json
 import re
@@ -161,7 +160,22 @@ def validate_record(record, seen_files):
 
     return errors
 
+def validate_registry_structure(registry):
+    errors = []
 
+    if not isinstance(registry, dict):
+        return ["Registry root must be a JSON object."]
+
+    if not registry.get("registry_name"):
+        errors.append("Missing registry name.")
+
+    if registry.get("schema_version") != SUPPORTED_SCHEMA_VERSION:
+        errors.append("Unsupported registry schema version.")
+
+    if not isinstance(registry.get("records"), list):
+        errors.append("Registry records must be a list.")
+
+    return errors
 def validate_registry():
     if not REGISTRY_PATH.exists():
         print("ERROR: Dataset registry not found.")
