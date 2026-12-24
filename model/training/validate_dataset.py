@@ -59,30 +59,22 @@ def validate_source_url(url):
     )
 
 
-def validate_file_path(relative_path):
+def validate_file_path(relative_path, allowed_extensions=(".txt",)):
     if not isinstance(relative_path, str):
         return None
-
     path = Path(relative_path)
-
     if path.is_absolute():
         return None
-
     if ".." in path.parts:
         return None
-
-    if path.suffix.lower() != ".txt":
+    if path.suffix.lower() not in allowed_extensions:
         return None
-
-    resolved = (PROJECT_ROOT / path).resolve()
-
+    resolved=(PROJECT_ROOT/path).resolve()
     try:
         resolved.relative_to(PROJECT_ROOT.resolve())
     except ValueError:
         return None
-
     return resolved
-
 
 def validate_record(record, seen_files):
     errors = []
@@ -157,7 +149,45 @@ def validate_record(record, seen_files):
 
     if actual_hash.lower() != expected_hash.lower():
         errors.append("SHA-256 mismatch. File may have changed.")
+    # Validate original source file (PDF), when registered
+    raw_file = record.get("raw_file")
+    raw_hash = record.get("raw_file_sha256")
 
+    if raw_file is not None or raw_hash is not None:
+        if not raw_file:
+            errors.append("Missing raw_file path.")
+        elif not raw_hash:
+            errors.append("Missing raw_file_sha256.")
+
+        if raw_file:
+            raw_path = validate_file_path(raw_file, allowed_extensions=(".pdf"),)
+
+            if raw_path is None:
+                errors.append("Unsafe or invalid raw_file path.")
+            elif not raw_path.exists():
+                errors.append(
+                    f"Original source file not found: {raw_path}"
+                )
+            elif not raw_path.is_file():
+                errors.append("Original source path is not a file.")
+            elif raw_path.stat().st_size == 0:
+                errors.append("Original source file is empty.")
+            elif (
+                not isinstance(raw_hash, str)
+                or not re.fullmatch(
+                    r"[a-fA-F0-9]{64}", raw_hash
+                )
+            ):
+                errors.append("Invalid raw_file_sha256 format.")
+            else:
+                actual_raw_hash = calculate_sha256(raw_path)
+
+                if actual_raw_hash.lower() != raw_hash.lower():
+                    errors.append(
+                        "Original source SHA-256 mismatch. "
+                        "Source file may have changed."
+                    )
+    
     return errors
 
 def validate_registry_structure(registry):

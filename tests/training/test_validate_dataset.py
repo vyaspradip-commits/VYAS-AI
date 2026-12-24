@@ -212,7 +212,29 @@ class TestValidateDataset(unittest.TestCase):
             errors,
             ["Record must be a JSON object."],
         )
-
+    def test_valid_raw_pdf_is_accepted(self):
+        raw_file = self.dataset_dir / "source.pdf"
+        raw_file.write_bytes(b"%PDF-1.7 test source document")
+        self.record["raw_file"] =("legal_data/training/source.pdf")
+        self.record["raw_file_sha256"]=(validator.calculate_sha256(raw_file))
+        errors = self.validate()
+        self.assertEqual(errors, [])
+    def test_missing_raw_pdf_is_rejected(self):
+        self.record["raw_file"] = ("legal_data/training/missing.pdf")
+        self.record["raw_file_sha256"]="0"*64
+        errors = self.validate()
+        self.assertTrue(any("Original source file not found" in error for error in errors))
+    def test_raw_pdf_hash_mismatch_is_rejected(self):
+        raw_file = self.dataset_dir / "source.pdf"
+        raw_file.write_bytes(b"%PDF-1.7 test source document")
+        self.record["raw_file"]=("legal_data/training/source.pdf")
+        self.record["raw_file_sha256"]="0"*64
+        errors = self.validate()
+        self.assertIn(
+            "Original source SHA-256 mismatch. "
+            "Source file may have changed.",
+            errors,
+        )
     def test_duplicate_file_is_rejected(self):
         seen_files = set()
 

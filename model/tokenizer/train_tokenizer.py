@@ -26,7 +26,7 @@ from model.training.validate_dataset import (
 CORPUS_DIR = (
     PROJECT_ROOT
     / "legal_data"
-    / "tokenizer_corpus"
+    / "processed"
 )
 
 OUTPUT_DIR = (
@@ -71,7 +71,7 @@ def collect_corpus_files():
 
     approved_files = []
     rejected_records = []
-
+    seen_files = set()
     for index, record in enumerate(records, start=1):
 
         if not isinstance(record, dict):
@@ -80,7 +80,7 @@ def collect_corpus_files():
             )
             continue
 
-        errors = validate_record(record)
+        errors = validate_record(record, seen_files)
 
         if errors:
             rejected_records.extend(
@@ -91,7 +91,7 @@ def collect_corpus_files():
 
         language = record["language"]
         file_path = (
-            PROJECT_ROOT / record["file"]
+            PROJECT_ROOT / record["processed_file"]
         ).resolve()
 
         try:

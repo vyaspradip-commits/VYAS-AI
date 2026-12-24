@@ -1,43 +1,44 @@
 {
-    "registry_name": "Vyas AI Multilingual Training Dataset",
-    "schema_version": "1.0.0",
-    "project": "Vyas AI",
-    "languages": [
-        "english",
-        "hindi",
-        "gujarati"
-    ],
-    "records": [
-        {
-            "dataset_id": "constitution_of_india_2026_english",
-            "title": "The Constitution of India",
-            "language": "english",
-            "document_type": "constitution",
-            "claimed_edition_date": "2026-09-10",
-            "source_url": "ADD_OFFICIAL_SOURCE_URL",
-            "raw_file": "legal_data/raw/english/constitution_of_india.pdf",
-            "processed_file": "legal_data/processed/english/constitution_of_india_unsorted.txt",
-            "extraction_method": "PyMuPDF get_text sort=False",
-            "sha256": "fbc4ac862316ee68f12a0b9cd661574f6c5114584a1c52a7b446e4ed2e564527",
-            "permission_status": "review_required",
-            "license_review_status": "review_required",
-            "text_quality_status": "preliminary_validation_passed",
-            "approved_for_training": false,
-            "confidential": false,
-            "notes": "Unsorted PDF extraction. Source authenticity, reuse permissions, and full text accuracy still require review. Contains very little Hindi text."
-        }
-    ],
-    "permission_status_values": [
-        "approved",
-        "review_required",
-        "prohibited"
-    ],
-    "verification_policy": {
-        "require_source_url": true,
-        "require_license_review": true,
-        "require_language": true,
-        "require_sha256": true,
-        "exclude_unapproved_documents": true,
-        "exclude_confidential_documents": true
-    }
+    "registry_name":  "Vyas AI Multilingual Training Dataset",
+    "schema_version":  "1.0.0",
+    "project":  "Vyas AI",
+    "languages":  [
+                      "english",
+                      "hindi",
+                      "gujarati"
+                  ],
+    "records":  [
+                    {
+                        "dataset_id":  "constitution_of_india_2026_english",
+                        "title":  "The Constitution of India",
+                        "language":  "english",
+                        "document_type":  "constitution",
+                        "claimed_edition_date":  "2026-09-10",
+                        "source_url":  "https://indiacode.gov.in/server/api/core/bitstreams/2bd776ff-891e-444c-9344-f63df7b299fc/content",
+                        "raw_file":  "legal_data/raw/english/constitution_of_india.pdf",
+                        "processed_file":  "legal_data/processed/english/constitution_of_india_unsorted_clean.txt",
+                        "extraction_method":  "PyMuPDF get_text sort=False",
+                        "sha256":  "d984294b79952747ebf0e2ef6307d4e29ab27d99c3445b7e6dd0ca7abd125de1",
+                        "permission_status":  "review_required",
+                        "license_review_status":  "review_required",
+                        "text_quality_status":  "preliminary_validation_passed",
+                        "approved_for_training":  false,
+                        "confidential":  false,
+                        "notes":  "Unsorted PDF extraction. Source authenticity, reuse permissions, and full text accuracy still require review. Contains very little Hindi text.",
+                        "raw_file_sha256":  "c2e0f5f7a670d362038190d6792a688a37c25b3918b62f924cb7fe7444ae2608"
+                    }
+                ],
+    "permission_status_values":  [
+                                     "approved",
+                                     "review_required",
+                                     "prohibited"
+                                 ],
+    "verification_policy":  {
+                                "require_source_url":  true,
+                                "require_license_review":  true,
+                                "require_language":  true,
+                                "require_sha256":  true,
+                                "exclude_unapproved_documents":  true,
+                                "exclude_confidential_documents":  true
+                            }
 }
