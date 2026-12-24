@@ -1,0 +1,253 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>VYAS AI — Legal Intelligence Workspace</title>
+
+    <meta
+        name="description"
+        content="VYAS AI — An intelligent legal research and productivity workspace for Indian advocates."
+    >
+
+    <meta name="theme-color" content="#171A20">
+
+    <link rel="stylesheet" href="/style.css">
+
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.js"></script>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-mark">
+                <svg viewBox="0 0 48 48" fill="none"
+                     xmlns="http://www.w3.org/2000/svg">
+                    <path d="M9 9L19 37H25L39 9"
+                          stroke="#D4BC91"
+                          stroke-width="3"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"/>
+                    <path d="M19 27H31"
+                          stroke="#F3F1EC"
+                          stroke-width="2"
+                          stroke-linecap="round"/>
+                </svg>
+            </div>
+
+            <div class="brand-name">VYAS AI</div>
+        </div>
+
+        <button class="new-chat" id="newChat" type="button">
+            <i data-lucide="plus"></i>
+            <span>New conversation</span>
+        </button>
+
+        <nav class="navigation" aria-label="Main navigation">
+
+            <p class="nav-label">LEGAL WORKSPACE</p>
+
+            <a href="#" class="nav-item active" aria-current="page">
+                <i data-lucide="messages-square"></i>
+                <span>Legal Assistant</span>
+            </a>
+
+            <a href="#" class="nav-item">
+                <i data-lucide="search"></i>
+                <span>Legal Research</span>
+            </a>
+
+            <a href="#" class="nav-item">
+                <i data-lucide="file-pen-line"></i>
+                <span>Legal Drafting</span>
+            </a>
+
+            <a href="#" class="nav-item">
+                <i data-lucide="files"></i>
+                <span>Document Analysis</span>
+            </a>
+
+            <a href="#" class="nav-item">
+                <i data-lucide="briefcase-business"></i>
+                <span>Case Management</span>
+            </a>
+
+            <p class="nav-label history-label">RECENT CONVERSATIONS</p>
+
+            <div id="chatHistory" class="chat-history"></div>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <a href="#" class="nav-item">
+                <i data-lucide="settings"></i>
+                <span>Settings</span>
+            </a>
+
+            <div class="profile">
+                <div class="avatar">V</div>
+
+                <div class="profile-details">
+                    <strong>VYAS AI</strong>
+                    <small>Legal workspace</small>
+                </div>
+
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN WORKSPACE -->
+    <main class="main">
+
+        <header class="topbar">
+
+            <div class="page-name">
+                Legal Workspace <span>/ Assistant</span>
+            </div>
+
+            <div class="topbar-right">
+                <span class="status-dot"></span>
+                <span>Local AI workspace</span>
+            </div>
+
+        </header>
+
+
+        <!-- CHAT AREA -->
+        <section class="chat-area">
+
+            <!-- WELCOME SCREEN -->
+            <div class="welcome" id="welcome">
+
+                <p class="eyebrow">VYAS AI · LEGAL INTELLIGENCE</p>
+
+                <h1>
+                    Your legal workspace.<br>
+                    Built for better research.
+                </h1>
+
+                <p class="welcome-description">
+                    Research Indian law, understand judgments,
+                    analyze legal documents and prepare your
+                    legal work in one workspace.
+                </p>
+
+
+                <div class="suggestions">
+
+                    <button class="suggestion" type="button">
+                        <i data-lucide="scale"></i>
+                        <span>Research a legal issue</span>
+                    </button>
+
+                    <button class="suggestion" type="button">
+                        <i data-lucide="book-open"></i>
+                        <span>Understand a judgment</span>
+                    </button>
+
+                    <button class="suggestion" type="button">
+                        <i data-lucide="file-pen-line"></i>
+                        <span>Draft a legal document</span>
+                    </button>
+
+                    <button class="suggestion" type="button">
+                        <i data-lucide="file-search"></i>
+                        <span>Analyze a document</span>
+                    </button>
+
+                </div>
+
+                <p class="welcome-note">
+                    AI-generated information requires verification
+                    against authoritative legal sources.
+                </p>
+
+            </div>
+
+
+            <!-- MESSAGES -->
+            <div
+                class="messages"
+                id="messages"
+                aria-live="polite"
+                aria-label="Conversation messages"
+            ></div>
+            
+            <!-- MESSAGE COMPOSER -->
+            <div class="composer">
+
+                <textarea
+                    id="messageInput"
+                    placeholder="Ask VYAS AI about a legal issue..."
+                    rows="1"
+                    aria-label="Write your message"
+                ></textarea>
+
+                <div class="composer-bottom">
+
+                    <div class="composer-tools">
+                        <input
+                            type="file"
+                            id="fileInput"
+                            accept=".pdf,application/pdf"
+                            hidden
+                        >
+
+                        <button
+                            type="button"
+                            id="uploadButton"
+                            class="upload-button"
+                            aria-label="Add files"
+                            title="Add files"
+                        >
+                            <i data-lucide="paperclip"></i>
+                        </button>
+                    </div>
+
+                    <button
+                        id="sendButton"
+                        class="send-button"
+                        type="button"
+                        aria-label="Send message"
+                        title="Send message"
+                    >
+                        <i data-lucide="send"></i>
+                    </button>
+
+                </div>
+
+                <p class="composer-hint">
+                    Verify legal information against authoritative sources.
+                </p>
+
+            </div>
+
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<script src="/script.js"></script>
+
+<script>
+    if (window.lucide) {
+        lucide.createIcons();
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,61 @@
+
+# Python virtual environments
+.venv/
+.venv-train/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+secrets.json
+credentials.json
+
+# Training checkpoints and model weights
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+
+# Large or locally processed datasets
+legal_data/raw/
+legal_data/processed/
+
+# Logs and temporary files
+*.log
+tmp/
+temp/
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+
+# Local research databases
+data/*.db
+data/*.db-*
+data/uploads/
+
+# Local legal documents and datasets
+legal_data/raw/
+legal_data/processed/
+legal_data/tokenizer_corpus/
+
+# Training outputs
+checkpoints/
+runs/
+outputs/
+wandb/
+
+# Local application data
+instance/
