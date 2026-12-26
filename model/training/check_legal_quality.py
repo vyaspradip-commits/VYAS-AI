@@ -2,6 +2,7 @@
 import re
 from collections import Counter
 from pathlib import Path
+import unicodedata
 from model.training.validate_dataset import (
     PROJECT_ROOT,
     REGISTRY_PATH,
@@ -21,12 +22,14 @@ LEGAL_PATTERNS = {
     "court": re.compile(r"\b(supreme court|high court|district court)\b", re.IGNORECASE,),
 }
 
-SUSPICIOUS_PATTERNS = [
+MOJIBAKE_PATTERNS = [
+    re.compile(r"Ã[\x80-\xBF]"),
+    re.compile(r"Â[\x80-\xBF]"),
+    re.compile(r"â€[‹-™]"),
+    re.compile(r"ðŸ[\x80-\xBF]"),
     re.compile(r"ï¿½"),
-    re.compile(r"\x00"),
-    re.compile(r"[^\w\s.,;:!?()\[\]{}%\-–—/'\"§]+"),
-    re.compile(r"(.)\1{9,}"),
 ]
+REPEATED_CHARACTER_PATTERN = re.compile(r"(.)\1{9,}")
 
 def load_registry():
     if not REGISTRY_PATH.is_file():
@@ -140,16 +143,31 @@ def inspect_document(record):
         total_lines,
     )
 
-    # Look for suspicious extraction artifacts.
-    suspicious_line_count = sum(
-        1
-        for line in nonempty_lines
-        if any(
-            pattern.search(line)
-            for pattern in SUSPICIOUS_PATTERNS
-        )
-    )
-
+    suspicious_lines = []
+    private_use_lines = []
+    for line_number, line in enumerate(lines, start=1):
+        if not line.strip():
+            continue
+        reasons = []
+        if "\uFFFD" in line:
+            reasons.append("replacement charater")
+        control_chars = [char for char in line if unicodedata.category(char) == "Cc" and char not in "\t\r\n"]
+        if control_chars:
+            reasons.append("unexpected control character")
+        if any(pattern.search(line) for pattern in MOJIBAKE_PATTERNS):
+            reasons.append("possible mojibake")
+        match = REPEATED_CHARACTER_PATTERN.search(line)
+        if match:
+            repeated_char = match.group(1)
+            formatting_chars = {".", "·", "…", "-", "_", "—"}
+            if repeated_char not in formatting_chars:
+                reasons.append("repeated character sequence")
+        private_use_chars = [char for char in line if unicodedata.category(char) == "Co"]
+        if private_use_chars:
+            private_use_lines.append((line_number, line, private_use_chars))
+        if reasons:
+            suspicious_lines.append((line_number, line, reasons))
+    suspicious_line_count = len(suspicious_lines)
     suspicious_line_ratio = calculate_ratio(
         suspicious_line_count,
         total_lines,
@@ -177,6 +195,11 @@ def inspect_document(record):
         )
     )
 
+    broken_word_examples = re.findall(
+        r"\w{2,}-\s*\n\s*\w{2,}",
+        text,
+    )
+
     # Report statistics.
     print("\nDOCUMENT STATISTICS")
     print("-" * 40)
@@ -190,7 +213,7 @@ def inspect_document(record):
     print("Suspicious lines:", suspicious_line_count)
     print("Possible page markers:", page_marker_count)
     print("Possible split words:", broken_word_count)
-
+    print("Private-use character lines:", len(private_use_lines))
     print("\nLEGAL STRUCTURE INDICATORS")
     print("-" * 40)
 
@@ -245,7 +268,27 @@ def inspect_document(record):
 
         for line in repeated_lines[:5]:
             print(repr(line[:200]))
-
+    if suspicious_lines:
+        print("\nEXAMPLE SUSPICIOUS LINES")
+        print("-" * 40)
+        for line_number, line, reasons in suspicious_lines[:10]:
+            print(f"Line {line_number}: {', '.join(reasons)}")
+            print(repr(line[:200]))
+    if private_use_lines:
+        print("\nEXAMPLE PRIVATE-USE CHARACTER LINES")
+        print("-" * 40)
+        for line_number, line, chars in private_use_lines[:5]:
+            encoded = [
+                f"U+{ord(char):04x}"
+                for char in chars
+            ]
+            print(f"Line {line_number}: {encoded}")
+            print(repr(line[:200]))
+    if broken_word_examples:
+            print("\nEXAMPLE POSSIBLE SPLIT WORDS")
+            print("-" * 40)
+            for example in broken_word_examples[:10]:
+                print(repr(example))
     print("\nQUALITY RESULT")
     print("-" * 40)
 
